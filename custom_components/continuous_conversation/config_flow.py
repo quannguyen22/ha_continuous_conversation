@@ -57,6 +57,7 @@ def options_schema(options: dict[str, Any]) -> vol.Schema:
                 "repair_repeated_mode_prefix",
                 default=values["repair_repeated_mode_prefix"],
             ): bool,
+            vol.Optional("voice_history", default=values["voice_history"]): bool,
             vol.Required("max_failures", default=values["max_failures"]): vol.All(
                 vol.Coerce(int), vol.Range(min=1, max=10)
             ),

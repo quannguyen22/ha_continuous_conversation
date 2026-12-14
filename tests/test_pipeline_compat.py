@@ -305,6 +305,7 @@ async def test_custom_rule_pipeline_calls_tts_only_for_spoken_response(silent):
                 await run.async_execute(
                     SimpleNamespace(
                         stt_stream=None,
+                        wake_word_audio_ms=0,
                         intent_input="thôi",
                         tts_input=None,
                         session=session,

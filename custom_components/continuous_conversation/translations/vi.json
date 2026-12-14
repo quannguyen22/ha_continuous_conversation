@@ -12,12 +12,14 @@
           "continue_unrecognized": "Tiếp tục sau lệnh không nhận dạng được",
           "max_failures": "Số lệnh thất bại liên tiếp tối đa",
           "termination_rules": "Phản hồi riêng theo cụm từ kết thúc",
-          "repair_repeated_mode_prefix": "Sửa lặp cụm “chế độ” ở đầu câu"
+          "repair_repeated_mode_prefix": "Sửa lặp cụm “chế độ” ở đầu câu",
+          "voice_history": "Nhật ký lệnh tiếng Việt"
         },
         "data_description": {
           "termination_rules": "Thêm quy tắc cho từng cụm từ. Để trống phản hồi hoặc bật Kết thúc im lặng để dừng không đọc gì. Quy tắc riêng được ưu tiên hơn danh sách chung; không nhập hai cụm từ giống nhau.",
           "termination_response": "Dùng cho các cụm từ trong danh sách chung chưa có quy tắc riêng.",
-          "repair_repeated_mode_prefix": "Ví dụ: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Chỉ gộp cụm này khi lặp ở đầu câu và còn tên chế độ phía sau."
+          "repair_repeated_mode_prefix": "Ví dụ: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Chỉ gộp cụm này khi lặp ở đầu câu và còn tên chế độ phía sau.",
+          "voice_history": "Lưu trên HA 200 lượt gần nhất của mọi trợ lý tiếng Việt, gồm văn bản STT, lệnh và phản hồi. Tắt để ngừng lưu. Dùng clear_history trước khi tắt để xóa."
         }
       }
     },
@@ -39,12 +41,14 @@
           "continue_unrecognized": "Tiếp tục sau lệnh không nhận dạng được",
           "max_failures": "Số lệnh thất bại liên tiếp tối đa",
           "termination_rules": "Phản hồi riêng theo cụm từ kết thúc",
-          "repair_repeated_mode_prefix": "Sửa lặp cụm “chế độ” ở đầu câu"
+          "repair_repeated_mode_prefix": "Sửa lặp cụm “chế độ” ở đầu câu",
+          "voice_history": "Nhật ký lệnh tiếng Việt"
         },
         "data_description": {
           "termination_rules": "Thêm quy tắc cho từng cụm từ. Để trống phản hồi hoặc bật Kết thúc im lặng để dừng không đọc gì. Quy tắc riêng được ưu tiên hơn danh sách chung; không nhập hai cụm từ giống nhau.",
           "termination_response": "Dùng cho các cụm từ trong danh sách chung chưa có quy tắc riêng.",
-          "repair_repeated_mode_prefix": "Ví dụ: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Chỉ gộp cụm này khi lặp ở đầu câu và còn tên chế độ phía sau."
+          "repair_repeated_mode_prefix": "Ví dụ: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Chỉ gộp cụm này khi lặp ở đầu câu và còn tên chế độ phía sau.",
+          "voice_history": "Lưu trên HA 200 lượt gần nhất của mọi trợ lý tiếng Việt, gồm văn bản STT, lệnh và phản hồi. Tắt để ngừng lưu. Dùng clear_history trước khi tắt để xóa."
         }
       }
     },
@@ -74,6 +78,24 @@
           "description": "Không phát TTS, kể cả khi đã nhập phản hồi."
         }
       }
+    }
+  },
+  "services": {
+    "get_history": {
+      "name": "Xem nhật ký lệnh",
+      "description": "Xem các lượt gần nhất, mới nhất trước.",
+      "fields": {
+        "errors_only": {
+          "name": "Chỉ xem lỗi"
+        },
+        "limit": {
+          "name": "Số lượt tối đa"
+        }
+      }
+    },
+    "clear_history": {
+      "name": "Xóa nhật ký lệnh",
+      "description": "Xóa mọi lượt đã lưu trong tích hợp này."
     }
   }
 }

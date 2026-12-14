@@ -76,7 +76,7 @@ Glassworks returns to idle for pipeline errors while starting, streaming, or awa
 
 Listening and silence handling belong to the satellite/audio stream, Assist Pipeline VAD, and STT provider. Pipeline `AudioSettings` contains silence controls, but the Conversation Agent API cannot change them. No listening-timeout option is exposed here. Glassworks' hardcoded 300-second conversation timeout controls conversation-ID reuse, **not** how long the microphone waits for speech. The actual no-speech timing and behavior with Wyoming Gipformer must be measured on your panels; this integration cannot guarantee a silence deadline or recover a stuck upstream stream.
 
-Expected Home Assistant errors produce a short polite Vietnamese error and stop. Unexpected exceptions propagate to Core's pipeline error handling, which ends the run. The integration adds no logging of utterances or responses. Core and Glassworks may log their own conversation content.
+Expected Home Assistant errors produce a short polite Vietnamese error and stop. Unexpected exceptions propagate to Core's pipeline error handling, which ends the run. Command history is disabled by default. Core and Glassworks may log their own conversation content.
 
 ## Source investigation
 
@@ -116,3 +116,21 @@ To uninstall, select the built-in Home Assistant agent in each assistant, remove
 ## Release numbering
 
 Published versions use matching manifest versions and Git tags (`0.1.3` / `v0.1.3`). The release workflow publishes a GitHub Release with that version and its changelog notes when a version tag is pushed. HACS can then display release versions instead of branch commit hashes. Installing from a development branch may still show a commit hash.
+
+
+## Vietnamese command history (0.1.5)
+
+Enable **Vietnamese command history** in Continuous Conversation options to retain the last 200 new turns across **all Vietnamese Assist pipelines**, including the built-in agent. This setting is off by default. It does not change which agent processes commands.
+
+In **Developer tools → Actions**, run the following as an administrator. Remove `errors_only` to see successful replies too.
+
+```yaml
+action: continuous_conversation.get_history
+data:
+  errors_only: true
+  limit: 30
+```
+
+Results show local start time, pipeline, original STT text, intent input after any repairs, HA's reply and error code. A blank STT field can mean typed input or failed transcription. A blank reply can indicate silent termination. Compare `no_intent_match` (no matching sentence) and `no_valid_targets` (no matching target). Neither proves a transcription error. The limit is 1–200 and defaults to 30.
+
+History is sampled every five seconds from Core's in-memory Assist debug buffer. Commands outside Assist, incomplete runs and runs evicted before collection can be missed. The reply is the intent response before playback. Each input is capped at 2048 characters and the reply at 4096. The integration stores text locally across restarts without audio. Treat HA backups and action results as sensitive. Disabling stops collection and hides the actions. Run `continuous_conversation.clear_history` **before** disabling to erase stored rows. Removing the entry also erases them. This does not clear Core's own diagnostics or existing backups.

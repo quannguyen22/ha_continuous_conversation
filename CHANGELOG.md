@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+- Add optional local text history for all Vietnamese Assist pipelines. Enable Vietnamese command history in the integration options after updating.
+- Compare original STT, intent input, reply and error code for up to 200 recent turns. Use the admin actions continuous_conversation.get_history (errors_only, limit) and continuous_conversation.clear_history.
+- Extend tests to Home Assistant Core 2026.12.2.
+
 ## 0.1.4
 
 - Add a local, configurable workaround for STT repeating the leading Vietnamese “chế độ” prefix, applying to all mode names without per-automation edits. Enabled by default; can be disabled in options.

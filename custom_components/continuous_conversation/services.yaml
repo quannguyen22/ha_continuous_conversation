@@ -1,0 +1,14 @@
+get_history:
+  fields:
+    errors_only:
+      default: false
+      selector:
+        boolean:
+    limit:
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 200
+          mode: box
+clear_history: {}

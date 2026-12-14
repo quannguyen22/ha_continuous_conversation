@@ -18,6 +18,7 @@ DEFAULTS = {
     "termination_response": "Vâng, hẹn gặp lại bạn nhé.",
     "termination_rules": [],
     "repair_repeated_mode_prefix": True,
+    "voice_history": False,
     "continue_unrecognized": False,
     "max_failures": 2,
 }

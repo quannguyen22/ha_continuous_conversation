@@ -86,7 +86,7 @@ async def test_setup_failure_releases_patch():
     """A failed platform setup must not leave a process-wide patch installed."""
     from custom_components.continuous_conversation import async_setup_entry
 
-    entry = SimpleNamespace(entry_id="test")
+    entry = SimpleNamespace(entry_id="test", options={})
     hass = SimpleNamespace(
         config_entries=SimpleNamespace(
             async_forward_entry_setups=AsyncMock(
@@ -133,7 +133,10 @@ async def test_entry_setup_installs_real_compatibility_patch():
         async_unload_platforms=AsyncMock(return_value=True),
     )
     entry = SimpleNamespace(
-        entry_id="startup", async_on_unload=Mock(), add_update_listener=Mock()
+        entry_id="startup",
+        options={},
+        async_on_unload=Mock(),
+        add_update_listener=Mock(),
     )
     target = _get_pipeline_type()
     original = target.recognize_intent
