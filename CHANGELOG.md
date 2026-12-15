@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Add optional start-only matching for each replacement rule. Keep the rest of the command and skip later occurrences. Existing rules are unchanged.
+- When both switches are on for a rule, start-only matching takes precedence.
+
 ## 0.1.6
 
 - Add configurable command replacements in English and Vietnamese integration options. No replacements are enabled by default.

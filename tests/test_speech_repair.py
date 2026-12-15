@@ -177,3 +177,42 @@ async def test_direct_replacement():
         await entity.async_process(original)
     assert original.text == "mở rèn"
     assert delegate.async_process.call_args.args[0].text == "mở rèm"
+
+
+@pytest.mark.parametrize("anywhere", [False, True])
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("mở rèn", "mở rèm"),
+        ("  “MỞ RÈN” phòng khách!", "  “mở rèm” phòng khách!"),
+        ("hãy mở rèn", "hãy mở rèn"),
+        ("mở rèn và mở rèn", "mở rèm và mở rèn"),
+        ("mở rèng", "mở rèng"),
+    ],
+)
+def test_start_only(text, expected, anywhere):
+    entity = wrapper(
+        replacement_rules=[
+            {
+                "source": "mở rèn",
+                "target": "mở rèm",
+                "start_only": True,
+                "within_command": anywhere,
+            }
+        ]
+    )
+    assert entity.prepare_input_text(text) == expected
+
+
+def test_start_only_priority():
+    entity = wrapper(
+        replacement_rules=[
+            {"source": "mở", "target": "đầu", "start_only": True},
+            {"source": "mở", "target": "giữa", "within_command": True},
+            {"source": "mở rèn", "target": "mở rèm", "within_command": True},
+            {"source": "mở", "target": "cả câu"},
+        ]
+    )
+    assert entity.prepare_input_text("mở rồi mở") == "đầu rồi giữa"
+    assert entity.prepare_input_text("mở rèn ngay") == "mở rèm ngay"
+    assert entity.prepare_input_text("mở") == "cả câu"

@@ -21,7 +21,7 @@
           "termination_response": "Used for shared-list phrases without a per-phrase rule.",
           "repair_repeated_mode_prefix": "Example: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Only collapse this repeated leading prefix when a target follows.",
           "voice_history": "Keep the last 200 transcripts, commands and replies locally across all Vietnamese Assist pipelines. Use clear_history before disabling to erase existing records.",
-          "replacement_rules": "Example “mở rèn” → “mở rèm”. Matches the entire command by default. Enable matching within longer commands to keep surrounding words. Only applies to Continuous Conversation."
+          "replacement_rules": "Matches the whole command by default. Start-only matching keeps the rest of the command and takes precedence if both switches are on. Applies only to Continuous Conversation."
         }
       }
     },
@@ -53,7 +53,7 @@
           "termination_response": "Used for shared-list phrases without a per-phrase rule.",
           "repair_repeated_mode_prefix": "Example: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Only collapse this repeated leading prefix when a target follows.",
           "voice_history": "Keep the last 200 transcripts, commands and replies locally across all Vietnamese Assist pipelines. Use clear_history before disabling to erase existing records.",
-          "replacement_rules": "Example “mở rèn” → “mở rèm”. Matches the entire command by default. Enable matching within longer commands to keep surrounding words. Only applies to Continuous Conversation."
+          "replacement_rules": "Matches the whole command by default. Start-only matching keeps the rest of the command and takes precedence if both switches are on. Applies only to Continuous Conversation."
         }
       }
     },
@@ -95,6 +95,10 @@
         },
         "within_command": {
           "name": "Match inside longer commands"
+        },
+        "start_only": {
+          "name": "Match only at the start",
+          "description": "Keep the remaining words. Overrides matching anywhere in longer commands."
         }
       }
     }

@@ -222,3 +222,16 @@ def test_replacement_config():
         {"target": "mở rèn"},
     ]:
         assert not valid(DEFAULTS | {"replacement_rules": [rule, rule | other]})
+
+
+def test_prefix_rule_schema():
+    rule = {"source": "mở rèn", "target": "mở rèm", "start_only": True}
+    assert valid(
+        options_schema({})(
+            DEFAULTS | {"replacement_rules": [rule, rule | {"start_only": False}]}
+        )
+    )
+    assert not valid(
+        DEFAULTS | {"replacement_rules": [rule, rule | {"within_command": True}]}
+    )
+    assert not valid(DEFAULTS | {"replacement_rules": [rule | {"start_only": "false"}]})

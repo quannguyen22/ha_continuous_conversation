@@ -21,7 +21,7 @@
           "termination_response": "Dùng cho các cụm từ trong danh sách chung chưa có quy tắc riêng.",
           "repair_repeated_mode_prefix": "Ví dụ: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Chỉ gộp cụm này khi lặp ở đầu câu và còn tên chế độ phía sau.",
           "voice_history": "Lưu trên HA 200 lượt gần nhất của mọi trợ lý tiếng Việt, gồm văn bản STT, lệnh và phản hồi. Tắt để ngừng lưu. Dùng clear_history trước khi tắt để xóa.",
-          "replacement_rules": "Ví dụ “mở rèn” → “mở rèm”. Mặc định khớp cả câu. Bật khớp trong câu dài để giữ phần còn lại. Chỉ áp dụng khi dùng Continuous Conversation."
+          "replacement_rules": "Mặc định khớp cả câu. Chọn “Chỉ khớp đầu câu” để sửa “mở rèn phòng khách” nhưng giữ nguyên “hãy mở rèn”. Nếu bật cả hai, chỉ khớp đầu câu. Chỉ áp dụng với Continuous Conversation."
         }
       }
     },
@@ -53,7 +53,7 @@
           "termination_response": "Dùng cho các cụm từ trong danh sách chung chưa có quy tắc riêng.",
           "repair_repeated_mode_prefix": "Ví dụ: “chế độ chế độ tiếp khách” → “chế độ tiếp khách”. Chỉ gộp cụm này khi lặp ở đầu câu và còn tên chế độ phía sau.",
           "voice_history": "Lưu trên HA 200 lượt gần nhất của mọi trợ lý tiếng Việt, gồm văn bản STT, lệnh và phản hồi. Tắt để ngừng lưu. Dùng clear_history trước khi tắt để xóa.",
-          "replacement_rules": "Ví dụ “mở rèn” → “mở rèm”. Mặc định khớp cả câu. Bật khớp trong câu dài để giữ phần còn lại. Chỉ áp dụng khi dùng Continuous Conversation."
+          "replacement_rules": "Mặc định khớp cả câu. Chọn “Chỉ khớp đầu câu” để sửa “mở rèn phòng khách” nhưng giữ nguyên “hãy mở rèn”. Nếu bật cả hai, chỉ khớp đầu câu. Chỉ áp dụng với Continuous Conversation."
         }
       }
     },
@@ -95,6 +95,10 @@
         },
         "within_command": {
           "name": "Khớp cả trong câu dài"
+        },
+        "start_only": {
+          "name": "Chỉ khớp đầu câu",
+          "description": "Giữ nguyên phần sau. Ưu tiên hơn tùy chọn khớp trong câu dài."
         }
       }
     }

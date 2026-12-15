@@ -76,6 +76,10 @@ def options_schema(options: dict[str, Any]) -> vol.Schema:
                             "required": True,
                             "selector": selector.TextSelector(),
                         },
+                        "start_only": {
+                            "label": "Match only at the start",
+                            "selector": selector.BooleanSelector(),
+                        },
                         "within_command": {
                             "label": "Match inside longer commands",
                             "selector": selector.BooleanSelector(),
@@ -127,7 +131,8 @@ def valid_replacements(rules: list[dict]) -> bool:
     for rule in rules:
         if (
             not isinstance(rule, dict)
-            or set(rule) - {"source", "target", "within_command"}
+            or set(rule) - {"source", "target", "within_command", "start_only"}
+            or not isinstance(rule.get("start_only", False), bool)
             or not isinstance(rule.get("within_command", False), bool)
             or not all(
                 isinstance(rule.get(key), str) and normalize(rule[key])
@@ -135,7 +140,14 @@ def valid_replacements(rules: list[dict]) -> bool:
             )
         ):
             return False
-        key = (normalize(rule["source"]), rule.get("within_command", False))
+        scope = (
+            "start"
+            if rule.get("start_only")
+            else "anywhere"
+            if rule.get("within_command")
+            else "whole"
+        )
+        key = (normalize(rule["source"]), scope)
         if key in seen or key[0] == normalize(rule["target"]):
             return False
         seen.add(key)

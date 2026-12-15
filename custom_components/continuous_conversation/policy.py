@@ -65,6 +65,7 @@ def apply_replacements(text: str, rules: list[dict]) -> str:
     """Prefer whole commands, then replace longest phrases left to right once."""
     if not rules:
         return text
+    prefixes = {}
     phrases = {}
     command = normalize(text)
     for rule in rules:
@@ -72,12 +73,14 @@ def apply_replacements(text: str, rules: list[dict]) -> str:
         target = rule["target"].strip()
         if not source:
             continue
-        if rule.get("within_command", False):
+        if rule.get("start_only", False):
+            prefixes[tuple(source.split())] = target
+        elif rule.get("within_command", False):
             phrases[tuple(source.split())] = target
         elif source == command:
             return target
 
-    if not phrases:
+    if not phrases and not prefixes:
         return text
     composed = unicodedata.normalize("NFC", text)
     # Mask punctuation without shifting offsets into the original command.
@@ -86,13 +89,18 @@ def apply_replacements(text: str, rules: list[dict]) -> str:
     )
     spans = list(re.finditer(r"\S+", masked))
     words = tuple(m.group().casefold() for m in spans)
-    lengths = sorted({len(key) for key in phrases}, reverse=True)
+    # A prefix wins ties at position zero only. Longer matches still win.
+    first = phrases | prefixes
+    lengths = sorted({len(key) for key in first}, reverse=True)
     parts = []
     offset = index = 0
     while index < len(words):
+        candidates = first if index == 0 else phrases
+        if not candidates:
+            break
         for size in lengths:
             end = index + size
-            if end <= len(words) and (target := phrases.get(words[index:end])):
+            if end <= len(words) and (target := candidates.get(words[index:end])):
                 parts.extend([composed[offset : spans[index].start()], target])
                 offset = spans[end - 1].end()
                 index = end
