@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Add configurable command replacements in English and Vietnamese integration options. No replacements are enabled by default.
+- Match whole commands or complete phrases within longer commands. Apply corrections once before intent matching and retain the raw transcript in history.
+- Cover overlapping phrases, Unicode, invalid rules and single execution in real Assist pipeline tests.
+
 ## 0.1.5
 
 - Add optional local text history for all Vietnamese Assist pipelines. Enable Vietnamese command history in the integration options after updating.

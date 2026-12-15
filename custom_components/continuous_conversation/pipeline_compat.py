@@ -15,7 +15,7 @@ from homeassistant.components.assist_pipeline.pipeline import PipelineRun
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 
-from .conversation import ContinuousConversation
+from .conversation import PREPARED_INPUT, ContinuousConversation
 
 # Each wrapper owns its registrations. A wrapper retained by another integration
 # after unload remains inert rather than overwriting that integration's patch.
@@ -111,11 +111,13 @@ def install_pipeline_compat(hass: HomeAssistant, entry_id: str) -> Callable[[], 
 
             had_override = "_intent_agent_only" in vars(self)
             previous = self._intent_agent_only
+            token = None
             self._intent_agent_only = True
             try:
                 # Repair before the pipeline opens its chat log, so it records one
                 # user message. The raw STT event remains available for diagnostics.
                 intent_input = agent.prepare_input_text(intent_input)
+                token = PREPARED_INPUT.set((agent, intent_input))
                 # The delegate handles triggers exactly once. Its final result then
                 # passes through the normal mode/termination/error policy.
                 return await original(
@@ -125,6 +127,8 @@ def install_pipeline_compat(hass: HomeAssistant, entry_id: str) -> Callable[[], 
                     conversation_extra_system_prompt,
                 )
             finally:
+                if token is not None:
+                    PREPARED_INPUT.reset(token)
                 if had_override:
                     self._intent_agent_only = previous
                 else:

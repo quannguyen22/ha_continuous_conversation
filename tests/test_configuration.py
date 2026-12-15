@@ -202,3 +202,23 @@ async def test_repair_setting_defaults_and_persists():
     flow = ContinuousConversationOptionsFlow()
     response = await flow.async_step_init(values)
     assert response["data"]["repair_repeated_mode_prefix"] is False
+
+
+def test_replacement_config():
+    rule = {"source": "mở rèn", "target": "mở rèm"}
+    config = DEFAULTS | {"replacement_rules": [rule]}
+    assert valid(options_schema({})(config))
+    assert (
+        options_schema({})(
+            {k: v for k, v in DEFAULTS.items() if k != "replacement_rules"}
+        )["replacement_rules"]
+        == []
+    )
+    for other in [
+        {"source": "MỞ RÈN!"},
+        {"source": " "},
+        {"target": "..."},
+        {"within_command": "false"},
+        {"target": "mở rèn"},
+    ]:
+        assert not valid(DEFAULTS | {"replacement_rules": [rule, rule | other]})

@@ -1,5 +1,6 @@
 """Delegate locally to Home Assistant and apply continuation policy."""
 
+from contextvars import ContextVar
 from dataclasses import replace
 from typing import Literal
 
@@ -11,7 +12,11 @@ from homeassistant.helpers import intent
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DEFAULTS
-from .policy import FailureTracker, normalize, repair_mode_prefix
+from .policy import FailureTracker, apply_replacements, normalize, repair_mode_prefix
+
+# The pipeline prepares text before Core creates a chat log. Direct calls
+# still need preprocessing, but running the rules twice could chain A → B → C.
+PREPARED_INPUT = ContextVar("cc_prepared_input", default=None)
 
 
 async def async_setup_entry(
@@ -56,8 +61,8 @@ class ContinuousConversation(conversation.ConversationEntity):
         if self.entry.options.get(
             "repair_repeated_mode_prefix", DEFAULTS["repair_repeated_mode_prefix"]
         ):
-            return repair_mode_prefix(text)
-        return text
+            text = repair_mode_prefix(text)
+        return apply_replacements(text, self.entry.options.get("replacement_rules", []))
 
     def _reply(
         self, user_input: conversation.ConversationInput, text: str, error: bool = False
@@ -76,9 +81,10 @@ class ContinuousConversation(conversation.ConversationEntity):
         self, user_input: conversation.ConversationInput
     ) -> conversation.ConversationResult:
         """Delegate once; copy only repaired input and preserve all other fields."""
-        prepared_text = self.prepare_input_text(user_input.text)
-        if prepared_text != user_input.text:
-            user_input = replace(user_input, text=prepared_text)
+        if PREPARED_INPUT.get() != (self, user_input.text):
+            prepared_text = self.prepare_input_text(user_input.text)
+            if prepared_text != user_input.text:
+                user_input = replace(user_input, text=prepared_text)
         options = DEFAULTS | self.entry.options
         self.failures.prune()
         text = normalize(user_input.text)

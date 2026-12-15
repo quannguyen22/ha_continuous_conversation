@@ -111,3 +111,69 @@ async def test_real_pipeline_matches_mode_automation_once(target, enabled):
         release()
         unsubscribe()
         await builtin.async_will_remove_from_hass()
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("MỞ   RA EM!", "mở rèm"),
+        ("mở ra", "mở rèm"),
+        ("mở ra ngoài", "mở ra ngoài"),
+        ("mở rèn", "mở rèm"),
+        (unicodedata.normalize("NFD", "Mở rèn phòng khách"), "mở rèm phòng khách"),
+        ("hãy mở rèn, mở rèn nhé", "hãy mở rèm, mở rèm nhé"),
+        ("mở rèn luyện", "tập luyện"),
+        ("mở rèn luyện ngay", "luyện tập ngay"),
+        ("mở rèng", "mở rèng"),
+        ("mở ren", "mở ren"),
+    ],
+)
+def test_literal_replacements(raw, expected):
+    entity = wrapper(
+        replacement_rules=[
+            {"source": "mở ra", "target": "mở rèm"},
+            {"source": "mở ra em", "target": "mở rèm"},
+            {"source": "mở rèn", "target": "mở rèm", "within_command": True},
+            {"source": "mở rèn luyện", "target": "luyện tập", "within_command": True},
+            {"source": "mở rèn luyện", "target": "tập luyện"},
+            {"source": "mở rèm", "target": "mở rèn", "within_command": True},
+        ]
+    )
+    assert entity.prepare_input_text(raw) == expected
+
+
+async def test_pipeline_replacements_do_not_chain():
+    hass = HomeAssistant("/tmp/cc-replacement")
+    agent, builtin, seen, unsubscribe = await setup_agents(hass, command="mở rèm")
+    agent.entry.options["replacement_rules"] = [
+        {"source": "mở rèn", "target": "mở rèm"},
+        {"source": "mở rèm", "target": "đóng rèm"},
+    ]
+    run, events = make_run(hass, agent.entity_id)
+    release = install_pipeline_compat(hass, "test")
+    try:
+        await run.recognize_intent("mở rèn", "session", None)
+        assert [item.text for item in seen] == ["mở rèm"]
+        assert [
+            e.data["intent_input"]
+            for e in events
+            if e.type == PipelineEventType.INTENT_START
+        ] == ["mở rèm"]
+        assert agent.prepare_input_text("mở rèm") == "đóng rèm"
+    finally:
+        release()
+        unsubscribe()
+        await builtin.async_will_remove_from_hass()
+
+
+async def test_direct_replacement():
+    entity = wrapper(replacement_rules=[{"source": "mở rèn", "target": "mở rèm"}])
+    original = user("mở rèn")
+    delegate = SimpleNamespace(async_process=AsyncMock(return_value=result()))
+    with patch(
+        "custom_components.continuous_conversation.conversation.conversation.async_get_agent",
+        return_value=delegate,
+    ):
+        await entity.async_process(original)
+    assert original.text == "mở rèn"
+    assert delegate.async_process.call_args.args[0].text == "mở rèm"

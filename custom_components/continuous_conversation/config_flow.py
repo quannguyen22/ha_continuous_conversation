@@ -57,6 +57,32 @@ def options_schema(options: dict[str, Any]) -> vol.Schema:
                 "repair_repeated_mode_prefix",
                 default=values["repair_repeated_mode_prefix"],
             ): bool,
+            vol.Optional(
+                "replacement_rules", default=values["replacement_rules"]
+            ): selector.ObjectSelector(
+                selector.ObjectSelectorConfig(
+                    multiple=True,
+                    label_field="source",
+                    description_field="target",
+                    translation_key="replacement_rule",
+                    fields={
+                        "source": {
+                            "label": "Recognized text",
+                            "required": True,
+                            "selector": selector.TextSelector(),
+                        },
+                        "target": {
+                            "label": "Replace with",
+                            "required": True,
+                            "selector": selector.TextSelector(),
+                        },
+                        "within_command": {
+                            "label": "Match inside longer commands",
+                            "selector": selector.BooleanSelector(),
+                        },
+                    },
+                )
+            ),
             vol.Optional("voice_history", default=values["voice_history"]): bool,
             vol.Required("max_failures", default=values["max_failures"]): vol.All(
                 vol.Coerce(int), vol.Range(min=1, max=10)
@@ -90,6 +116,29 @@ def valid(options: dict[str, Any]) -> bool:
         if not phrase or phrase in seen:
             return False
         seen.add(phrase)
+    return valid_replacements(options.get("replacement_rules", []))
+
+
+def valid_replacements(rules: list[dict]) -> bool:
+    """Require unambiguous literal rules within each scope."""
+    if not isinstance(rules, list):
+        return False
+    seen = set()
+    for rule in rules:
+        if (
+            not isinstance(rule, dict)
+            or set(rule) - {"source", "target", "within_command"}
+            or not isinstance(rule.get("within_command", False), bool)
+            or not all(
+                isinstance(rule.get(key), str) and normalize(rule[key])
+                for key in ("source", "target")
+            )
+        ):
+            return False
+        key = (normalize(rule["source"]), rule.get("within_command", False))
+        if key in seen or key[0] == normalize(rule["target"]):
+            return False
+        seen.add(key)
     return True
 
 
@@ -106,7 +155,11 @@ class ContinuousConversationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN)
                 return self.async_create_entry(
                     title="Continuous Conversation", data={}, options=user_input
                 )
-            errors["base"] = "invalid_text"
+            errors["base"] = (
+                "invalid_text"
+                if valid_replacements(user_input.get("replacement_rules", []))
+                else "invalid_replacement"
+            )
         return self.async_show_form(
             step_id="user", data_schema=options_schema(user_input or {}), errors=errors
         )
@@ -125,7 +178,11 @@ class ContinuousConversationOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             if valid(user_input):
                 return self.async_create_entry(title="", data=user_input)
-            errors["base"] = "invalid_text"
+            errors["base"] = (
+                "invalid_text"
+                if valid_replacements(user_input.get("replacement_rules", []))
+                else "invalid_replacement"
+            )
         return self.async_show_form(
             step_id="init",
             data_schema=options_schema(user_input or dict(self.config_entry.options)),
